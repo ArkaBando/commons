@@ -20,29 +20,28 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
 
     public FirebaseTokenInterceptor(FirebaseApp firebaseApp) {
         this.firebaseApp = firebaseApp;
+        LOG.info("Firebase APP : " + firebaseApp);
     }
 
     private static final Logger LOG = LoggerFactory.getLogger(FirebaseTokenInterceptor.class);
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
+        String requestURI = request.getRequestURI();
+        LOG.info("Request URI: " + requestURI);
         String idToken = request.getHeader("X-Request-Token");
-        boolean isValidToken;
-        LOG.info("X-Request-Token : " , idToken);
+        LOG.info("X-Request-Token : " + idToken);
         if (idToken == null || idToken.isEmpty()) {
-            isValidToken = false;
             throw new InvalidTokenException("Missing or empty X-Request-Token Header");
         }
         try {
             FirebaseToken decodedToken = FirebaseAuth.getInstance(firebaseApp).verifyIdToken(idToken);
             request.setAttribute("firebaseToken", decodedToken);
             LOG.info("Request object is : " + request);
-            isValidToken=true;
+            return true;
         } catch (FirebaseAuthException e) {
-            LOG.info("Detailed message is : " + e.getMessage());
-            isValidToken=false;
+            LOG.info("Detailed erorr message is : " + e.getMessage());
             throw new InvalidTokenException("Invalid ID token", e.getCause());
         }
-        return isValidToken;
     }
 }

@@ -23,6 +23,7 @@ public class FirebaseConfig {
     @Bean
     public FirebaseApp initializeFirebase() throws IOException {
         LOG.info("Code entered initializeFirebase");
+        LOG.info("Google cloud project : " + GOOGLE_CLOUD_PROJECT);
         FirebaseOptions options = FirebaseOptions.builder()
                 .setCredentials(GoogleCredentials.getApplicationDefault())
                 .setProjectId(GOOGLE_CLOUD_PROJECT)

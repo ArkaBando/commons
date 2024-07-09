@@ -28,7 +28,7 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
         String requestURI = request.getRequestURI();
-        LOG.info("Request URI: " + requestURI);
+        LOG.info("Request URI : " + requestURI);
         String idToken = request.getHeader("X-Request-Token");
         LOG.info("X-Request-Token : " + idToken);
         if (idToken == null || idToken.isEmpty()) {
@@ -41,7 +41,7 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
             return true;
         } catch (FirebaseAuthException e) {
             LOG.info("Detailed erorr message is : " + e.getMessage());
-            throw new InvalidTokenException("Invalid ID token", e.getCause());
+            throw new InvalidTokenException("Invalid ID token : " + e.getMessage(), e);
         }
     }
 }

@@ -12,9 +12,9 @@ import java.util.List;
 public class BlacklistedApiConfig {
     private static final Logger LOG = LoggerFactory.getLogger(BlacklistedApiConfig.class);
     @Value("${blacklisted-apis}")
-    private String blacklistedApis;
+    private List<String> blacklistedApis;
 
-    public String getBlacklistedApis() {
+    public List<String> getBlacklistedApis() {
         LOG.info("Blacklisted APIs : " + blacklistedApis);
         return blacklistedApis;
     }

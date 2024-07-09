@@ -11,10 +11,10 @@ import java.util.List;
 @PropertySource("classpath:application.properties")
 public class BlacklistedApiConfig {
     private static final Logger LOG = LoggerFactory.getLogger(BlacklistedApiConfig.class);
-    @Value("${blacklisted-apis}")
-    private List<String> blacklistedApis;
+    @Value("#{'${blacklisted-apis}'.split(',')}")
+    private String[] blacklistedApis;
 
-    public List<String> getBlacklistedApis() {
+    public String[] getBlacklistedApis() {
         LOG.info("Blacklisted APIs : " + blacklistedApis);
         return blacklistedApis;
     }

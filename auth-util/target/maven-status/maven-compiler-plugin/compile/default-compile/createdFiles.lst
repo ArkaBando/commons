@@ -1,6 +1,0 @@
-com/paigeon/interceptor/FirebaseTokenInterceptor.class
-com/paigeon/exception/InvalidTokenException.class
-com/paigeon/config/WebMvcConfig.class
-com/paigeon/config/BlacklistedApiConfig.class
-com/paigeon/exception/AuthenticationExceptionHandler.class
-com/paigeon/config/FirebaseConfig.class

@@ -12,6 +12,17 @@
 <!--  &lt;!&ndash; FIXME change it to the project's website &ndash;&gt;-->
 <!--  <url>http://www.example.com</url>-->
 
+  <distributionManagement>
+    <snapshotRepository>
+      <id>artifact-registry</id>
+      <url>artifactregistry://us-central1-maven.pkg.dev/code-infra/maven-artifactory</url>
+    </snapshotRepository>
+    <repository>
+      <id>artifact-registry</id>
+      <url>artifactregistry://us-central1-maven.pkg.dev/code-infra/maven-artifactory</url>
+    </repository>
+  </distributionManagement>
+
   <modules>
     <module>auth-util</module>
   </modules>
@@ -56,6 +67,13 @@
   </dependencyManagement>
 
   <build>
+    <extensions>
+      <extension>
+        <groupId>com.google.cloud.artifactregistry</groupId>
+        <artifactId>artifactregistry-maven-wagon</artifactId>
+        <version>2.2.0</version>
+      </extension>
+    </extensions>
     <pluginManagement><!-- lock down plugins versions to avoid using Maven defaults (may be moved to parent pom) -->
       <plugins>
         <plugin>

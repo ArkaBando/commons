@@ -18,6 +18,8 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
 
     private final FirebaseApp firebaseApp;
 
+    private static final ThreadLocal<FirebaseToken> decodedTokenHolder = new ThreadLocal<>();
+
     public FirebaseTokenInterceptor(FirebaseApp firebaseApp) {
         this.firebaseApp = firebaseApp;
         LOG.info("Firebase APP : " + firebaseApp);
@@ -37,11 +39,16 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
         try {
             FirebaseToken decodedToken = FirebaseAuth.getInstance(firebaseApp).verifyIdToken(idToken);
             request.setAttribute("firebaseToken", decodedToken);
+            decodedTokenHolder.set(decodedToken);
             LOG.info("Request object is : " + request);
             return true;
         } catch (FirebaseAuthException e) {
             LOG.info("Detailed erorr message is : " + e.getMessage());
             throw new InvalidTokenException("Invalid ID token : " + e.getMessage(), e);
         }
+    }
+
+    public static FirebaseToken getDecodedToken(){
+        return decodedTokenHolder.get();
     }
 }

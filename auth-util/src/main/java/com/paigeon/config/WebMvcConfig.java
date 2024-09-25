@@ -23,7 +23,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
         String[] blackListedApis = blacklistedApiConfig.getBlacklistedApis();
         log.info("API : " + blackListedApis);
         registry.addInterceptor(this.firebaseTokenInterceptor)
-                .addPathPatterns("/api/v1/video/**","/api/v1/users/**")
+                .addPathPatterns("/api/v1/video/**")
+                .addPathPatterns("/api/v1/users/**")
+                .addPathPatterns("/api/v1/comment/**")
                 .excludePathPatterns(blackListedApis);
     }
 }

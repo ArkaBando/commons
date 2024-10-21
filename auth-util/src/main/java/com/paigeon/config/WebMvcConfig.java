@@ -26,7 +26,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .addPathPatterns("/api/v1/video/**")
                 .addPathPatterns("/api/v1/users/**")
                 .addPathPatterns("/api/v1/comment/**")
-                .addPathPatterns("/api/v1/playlists/**")
+                .addPathPatterns("/api/v1/playlist/**")
                 .excludePathPatterns(blackListedApis);
     }
 }

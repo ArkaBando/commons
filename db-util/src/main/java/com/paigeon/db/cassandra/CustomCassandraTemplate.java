@@ -10,6 +10,7 @@ import org.springframework.data.cassandra.core.convert.CassandraConverter;
 import org.springframework.data.cassandra.core.cql.CqlOperations;
 import org.springframework.data.cassandra.core.mapping.CassandraPersistentEntity;
 import org.springframework.data.cassandra.core.mapping.event.BeforeDeleteEvent;
+import org.springframework.util.ObjectUtils;
 
 public class CustomCassandraTemplate extends CassandraTemplate {
 
@@ -32,10 +33,13 @@ public class CustomCassandraTemplate extends CassandraTemplate {
     @Override
     public boolean deleteById(Object id, Class<?> entityClass) {
             Object entity = super.selectOneById(id,entityClass);
+            boolean isEntityPresent = !ObjectUtils.isEmpty(entity);
             boolean result = super.deleteById(id, entityClass);
-            this.maybeEmitEvent(() -> {
-            return new CustomAfterDeleteEvent<>(entity, this.getTableName(entityClass));
-            });
+            if(isEntityPresent) {
+                this.maybeEmitEvent(() -> {
+                    return new CustomAfterDeleteEvent<>(entity, this.getTableName(entityClass));
+                });
+            }
             return result;
     }
 

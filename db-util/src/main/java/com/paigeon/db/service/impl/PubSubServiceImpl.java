@@ -1,5 +1,6 @@
 package com.paigeon.db.service.impl;
 
+import com.google.api.core.ApiFuture;
 import com.google.cloud.pubsub.v1.Publisher;
 import com.google.protobuf.ByteString;
 import com.google.pubsub.v1.ProjectTopicName;
@@ -40,8 +41,13 @@ public class PubSubServiceImpl implements PubSubService {
             PubsubMessage pubsubMessage = PubsubMessage.newBuilder().setData(data).putAllAttributes(headerAttributes).build();
 
             // Publish the message
-            publisher.publish(pubsubMessage);
-            log.info("Message published: {}" , message);
+          ApiFuture<String> result  = publisher.publish(pubsubMessage);
+          if(result.isDone()) {
+              log.info("Message published: {}", message);
+          }
+          if(!result.isDone()){
+              log.info("Message published failed: {}", message);
+          }
 
         } finally {
             if (publisher != null) {

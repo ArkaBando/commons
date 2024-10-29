@@ -44,6 +44,7 @@ public class DBEntityListener extends AbstractCassandraEventListener<BaseEventLi
     public void postSave(BaseEventListener entity){
         if(entity.isTransactional())
             return;
+        onSave(entity);
         log.info("post saved entity : {}",entity.getClass());
     }
 
@@ -51,6 +52,7 @@ public class DBEntityListener extends AbstractCassandraEventListener<BaseEventLi
     public void postRemove(BaseEventListener entity){
         if(entity.isTransactional())
             return;
+        onDelete(entity);
         log.info("post removed entity : {}",entity.getClass());
     }
 

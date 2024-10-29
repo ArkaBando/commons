@@ -25,6 +25,7 @@
 
   <modules>
     <module>auth-util</module>
+    <module>db-util</module>
   </modules>
 
   <properties>

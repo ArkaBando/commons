@@ -1,6 +1,7 @@
 package com.paigeon.db.service.impl;
 
 import com.paigeon.db.entity.event.EntityEventWrapper;
+import com.paigeon.db.event.PaigeonActivityEvent;
 import com.paigeon.db.service.EventPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -14,6 +15,11 @@ public class EventPublisherImpl implements EventPublisher {
 
     @Override
     public void publishEvent(EntityEventWrapper event){
+        applicationEventPublisher.publishEvent(event);
+    }
+
+    @Override
+    public void publishEvent(PaigeonActivityEvent event){
         applicationEventPublisher.publishEvent(event);
     }
 }

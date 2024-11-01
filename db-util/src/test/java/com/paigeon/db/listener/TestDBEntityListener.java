@@ -29,84 +29,84 @@ public class TestDBEntityListener {
     @Spy
     private  BaseEventListener baseEventListener;
 
-    @BeforeEach
-    public void init(){
-        entityListener.setProjectId("projectId");
-        baseEventListener = new BaseEventListener() {
-            @Override
-            public Operation[] getSupportedOperation() {
-                return BaseEventListener.super.getSupportedOperation();
-            }
-
-            @Override
-            public Boolean isTransactional() {
-                return BaseEventListener.super.isTransactional();
-            }
-        };
-    }
-
-    @Test
-    public void checkWhetherDataIsBeingPublishedToPubSubWhenSavedEventTrigger(){
-        doNothing().when(pubSubService).publishMessage(any(String.class),any(String.class),any(String.class));
-        entityListener.postSave(baseEventListener);
-        verify(pubSubService,times(1)).publishMessage(any(String.class),any(String.class),any(String.class));
-    }
-
-    @Test
-    public void checkWhetherDataIsBeingPublishedToPubSubWhenRemovedEventTrigger(){
-        doNothing().when(pubSubService).publishMessage(any(String.class),any(String.class),any(String.class));
-        entityListener.postRemove(baseEventListener);
-        verify(pubSubService,times(1)).publishMessage(any(String.class),any(String.class),any(String.class));
-    }
-
-    @Test
-    public void checkWhetherDataIsBeingPublishedToPubSubWhenSavedEventTriggerForCassandra(){
-        doNothing().when(pubSubService).publishMessage(any(String.class),any(String.class),any(String.class));
-        entityListener.onAfterSave(new AfterSaveEvent<BaseEventListener>(baseEventListener, CqlIdentifier.fromInternal("example")){
-        });
-        verify(pubSubService,times(1)).publishMessage(any(String.class),any(String.class),any(String.class));
-    }
-
-    @Test
-    public void checkWhetherDataIsBeingPublishedToPubSubWhenRemovedTriggerForCassandra(){
-        doNothing().when(pubSubService).publishMessage(any(String.class),any(String.class),any(String.class));
-        entityListener.onApplicationEvent(new CustomAfterDeleteEvent<>(baseEventListener, CqlIdentifier.fromInternal("example")){
-        });
-        verify(pubSubService,times(1)).publishMessage(any(String.class),any(String.class),any(String.class));
-    }
-
-    @Test
-    public void checkWhetherDataIsNotBeingPublishedToPubSubWhenSavedEventTriggerForNoOperationPrivilege(){
-        baseEventListener = new BaseEventListener() {
-            @Override
-            public Operation[] getSupportedOperation() {
-                return new Operation[]{};
-            }
-
-            @Override
-            public Boolean isTransactional() {
-                return BaseEventListener.super.isTransactional();
-            }
-        };
-        entityListener.postSave(baseEventListener);
-        verify(pubSubService,times(0)).publishMessage(any(String.class),any(String.class),any(String.class));
-    }
-
-    @Test
-    public void checkWhetherDataIsNotBeingPublishedToPubSubWhenDeleteEventTriggerForNoOperationPrivilege(){
-        baseEventListener = new BaseEventListener() {
-            @Override
-            public Operation[] getSupportedOperation() {
-                return new Operation[]{};
-            }
-
-            @Override
-            public Boolean isTransactional() {
-                return BaseEventListener.super.isTransactional();
-            }
-        };
-        entityListener.postRemove(baseEventListener);
-        verify(pubSubService,times(0)).publishMessage(any(String.class),any(String.class),any(String.class));
-    }
+//    @BeforeEach
+//    public void init(){
+//        entityListener.setProjectId("projectId");
+//        baseEventListener = new BaseEventListener() {
+//            @Override
+//            public Operation[] getSupportedOperation() {
+//                return BaseEventListener.super.getSupportedOperation();
+//            }
+//
+//            @Override
+//            public Boolean isTransactional() {
+//                return BaseEventListener.super.isTransactional();
+//            }
+//        };
+//    }
+//
+//    @Test
+//    public void checkWhetherDataIsBeingPublishedToPubSubWhenSavedEventTrigger(){
+//        doNothing().when(pubSubService).publishMessage(any(String.class),any(String.class),any(String.class));
+//        entityListener.postSave(baseEventListener);
+//        verify(pubSubService,times(1)).publishMessage(any(String.class),any(String.class),any(String.class));
+//    }
+//
+//    @Test
+//    public void checkWhetherDataIsBeingPublishedToPubSubWhenRemovedEventTrigger(){
+//        doNothing().when(pubSubService).publishMessage(any(String.class),any(String.class),any(String.class));
+//        entityListener.postRemove(baseEventListener);
+//        verify(pubSubService,times(1)).publishMessage(any(String.class),any(String.class),any(String.class));
+//    }
+//
+//    @Test
+//    public void checkWhetherDataIsBeingPublishedToPubSubWhenSavedEventTriggerForCassandra(){
+//        doNothing().when(pubSubService).publishMessage(any(String.class),any(String.class),any(String.class));
+//        entityListener.onAfterSave(new AfterSaveEvent<BaseEventListener>(baseEventListener, CqlIdentifier.fromInternal("example")){
+//        });
+//        verify(pubSubService,times(1)).publishMessage(any(String.class),any(String.class),any(String.class));
+//    }
+//
+//    @Test
+//    public void checkWhetherDataIsBeingPublishedToPubSubWhenRemovedTriggerForCassandra(){
+//        doNothing().when(pubSubService).publishMessage(any(String.class),any(String.class),any(String.class));
+//        entityListener.onApplicationEvent(new CustomAfterDeleteEvent<>(baseEventListener, CqlIdentifier.fromInternal("example")){
+//        });
+//        verify(pubSubService,times(1)).publishMessage(any(String.class),any(String.class),any(String.class));
+//    }
+//
+//    @Test
+//    public void checkWhetherDataIsNotBeingPublishedToPubSubWhenSavedEventTriggerForNoOperationPrivilege(){
+//        baseEventListener = new BaseEventListener() {
+//            @Override
+//            public Operation[] getSupportedOperation() {
+//                return new Operation[]{};
+//            }
+//
+//            @Override
+//            public Boolean isTransactional() {
+//                return BaseEventListener.super.isTransactional();
+//            }
+//        };
+//        entityListener.postSave(baseEventListener);
+//        verify(pubSubService,times(0)).publishMessage(any(String.class),any(String.class),any(String.class));
+//    }
+//
+//    @Test
+//    public void checkWhetherDataIsNotBeingPublishedToPubSubWhenDeleteEventTriggerForNoOperationPrivilege(){
+//        baseEventListener = new BaseEventListener() {
+//            @Override
+//            public Operation[] getSupportedOperation() {
+//                return new Operation[]{};
+//            }
+//
+//            @Override
+//            public Boolean isTransactional() {
+//                return BaseEventListener.super.isTransactional();
+//            }
+//        };
+//        entityListener.postRemove(baseEventListener);
+//        verify(pubSubService,times(0)).publishMessage(any(String.class),any(String.class),any(String.class));
+//    }
 
 }

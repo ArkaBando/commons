@@ -16,11 +16,14 @@ import jakarta.persistence.PostRemove;
 import jakarta.persistence.PostUpdate;
 import jakarta.persistence.Query;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.cassandra.core.mapping.event.*;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -28,11 +31,15 @@ import java.util.Arrays;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
+@NoArgsConstructor
 public class DBEntityListener extends AbstractCassandraEventListener<BaseEventListener> {
 
     private static final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-    private final PubSubService pubSubService;
+
+    @Getter
+    @Setter
+    @Autowired
+    private PubSubService pubSubService;
 
     @Getter
     @Setter
@@ -72,12 +79,13 @@ public class DBEntityListener extends AbstractCassandraEventListener<BaseEventLi
         onSave(source);
     }
 
+    @Async
     private void onSave(BaseEventListener source) {
         if(Arrays.asList(source
                 .getSupportedOperation())
                 .contains(Operation.POST_PERSIST)) {
             try {
-                pubSubService.publishMessage(projectId, "default-topic", objectMapper.writeValueAsString(source));
+                pubSubService.publishMessage(projectId, source.getTopic(), objectMapper.writeValueAsString(source),source.getAttributes());
             } catch (JsonProcessingException e) {
                 log.error("error : {}", e.getMessage());
                 throw new RuntimeException(e);
@@ -96,12 +104,13 @@ public class DBEntityListener extends AbstractCassandraEventListener<BaseEventLi
 //
 //    }
 
+    @Async
     public void onDelete(BaseEventListener source){
         if(Arrays.asList(source
                         .getSupportedOperation())
                 .contains(Operation.POST_PERSIST)) {
             try {
-                pubSubService.publishMessage(projectId, "default-topic", objectMapper.writeValueAsString(source));
+                pubSubService.publishMessage(projectId, source.getTopic(), objectMapper.writeValueAsString(source),source.getAttributes());
             } catch (JsonProcessingException e) {
                 log.error("error : {}", e.getMessage());
                 throw new RuntimeException(e);
@@ -110,14 +119,6 @@ public class DBEntityListener extends AbstractCassandraEventListener<BaseEventLi
         } else {
             log.info("post scylladb deleted entity  ops :{} not supported: {}", Operation.POST_PERSIST, source.getClass());
         }
-    }
-
-    @TransactionalEventListener(
-//            phase = TransactionPhase.AFTER_COMMIT
-//            , condition = "#event.transactional"
-    )
-    public void handleTransactionSaveEvent(EntityEventWrapper entity){
-        log.info("transaction committed for entity : {}",entity.getEntity().getClass());
     }
 
 }

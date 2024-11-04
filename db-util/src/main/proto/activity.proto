@@ -17,4 +17,5 @@ message ActivityMessage {
   optional string activity_name = 11;
   optional string activity_category = 12;
   optional string activity_priority = 13;
+  optional string user_id = 14;
 }

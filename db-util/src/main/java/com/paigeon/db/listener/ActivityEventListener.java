@@ -55,6 +55,7 @@ public class ActivityEventListener {
                 .setMetadata(objectMapper.writeValueAsString(paigeonActivityEvent.getMetadata()))
                 .setCreatedBy(paigeonActivityEvent.getCreatedBy())
                 .setModifiedBy(paigeonActivityEvent.getModifiedBy())
+                .setUserId(paigeonActivityEvent.getUserId())
                 .build();
         Map<String, String> headerAttr = Map.of("entityId", paigeonActivityEvent.getEntityId().toString(),
                 "entityType", paigeonActivityEvent.getEntityType());

@@ -16,9 +16,11 @@ import jakarta.persistence.PostRemove;
 import jakarta.persistence.PostUpdate;
 import jakarta.persistence.Query;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.cassandra.core.mapping.event.*;
 import org.springframework.scheduling.annotation.Async;
@@ -29,11 +31,15 @@ import java.util.Arrays;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
+@NoArgsConstructor
 public class DBEntityListener extends AbstractCassandraEventListener<BaseEventListener> {
 
     private static final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-    private final PubSubService pubSubService;
+
+    @Getter
+    @Setter
+    @Autowired
+    private PubSubService pubSubService;
 
     @Getter
     @Setter

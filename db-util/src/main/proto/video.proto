@@ -1,0 +1,28 @@
+syntax = "proto3";
+package protobuf;
+option java_package = "com.paigeon.proto";
+option java_outer_classname = "VideoProto";
+message VideoMessage {
+
+  string id = 1;
+  string title = 2;
+  string description = 3;
+  string size = 4;
+  string status = 5;
+  string url = 6;
+  string userId = 7;
+  string thumbnail = 8;
+  string timeCreated = 9;
+  string timeUpdated = 10;
+  string category = 11;
+  string transcoder = 12;
+  string videoRefId = 13;
+  string videoLibraryId = 14;
+  uint64 viewcount = 15;
+  string userDisplayBaseImageUri = 16;
+  string audience = 17;
+  string captions = 18;
+  string keywords = 19;
+  string tags = 20;
+  string visibility = 21;
+}

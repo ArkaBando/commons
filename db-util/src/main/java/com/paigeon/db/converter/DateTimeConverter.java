@@ -1,5 +1,6 @@
 package com.paigeon.db.converter;
 
+import com.paigeon.proto.VideoProto;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
@@ -36,7 +37,7 @@ public class DateTimeConverter {
     }
 
     public static void main(String[] args) {
-        System.out.println(fromBigQueryDateTimeFormat("2024-11-06 04:55:29.268501"));
+        VideoProto.VideoMessage m = VideoProto.VideoMessage.newBuilder().build();
     }
 
 }

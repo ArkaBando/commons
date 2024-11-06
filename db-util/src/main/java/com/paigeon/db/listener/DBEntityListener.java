@@ -1,23 +1,21 @@
 package com.paigeon.db.listener;
 
-import com.datastax.oss.driver.api.core.cql.SimpleStatement;
-import com.datastax.oss.driver.api.core.cql.Statement;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.paigeon.db.cassandra.event.CustomAfterDeleteEvent;
+import com.paigeon.db.converter.DateTimeConverter;
+import com.paigeon.db.dto.VideoDTO;
 import com.paigeon.db.entity.BaseEventListener;
-import com.paigeon.db.entity.event.EntityEventWrapper;
 import com.paigeon.db.enums.Operation;
 import com.paigeon.db.service.PubSubService;
+import com.paigeon.proto.VideoProto;
 import jakarta.persistence.PostPersist;
 import jakarta.persistence.PostRemove;
 import jakarta.persistence.PostUpdate;
-import jakarta.persistence.Query;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,9 +23,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.cassandra.core.mapping.event.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Arrays;
+import java.util.Optional;
 
 @Slf4j
 @Component
@@ -35,6 +35,7 @@ import java.util.Arrays;
 public class DBEntityListener extends AbstractCassandraEventListener<BaseEventListener> {
 
     private static final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    public static final String VIDEO_ENTITY = "com.paigeon.media.component.video.entity.Video";
 
     @Getter
     @Setter
@@ -85,6 +86,11 @@ public class DBEntityListener extends AbstractCassandraEventListener<BaseEventLi
                 .getSupportedOperation())
                 .contains(Operation.POST_PERSIST)) {
             try {
+                if(source.getClass().getName().equalsIgnoreCase(VIDEO_ENTITY)){
+                    transformToVideoProtoAndPublish(source);
+                    return;
+                }
+
                 pubSubService.publishMessage(projectId, source.getTopic(), objectMapper.writeValueAsString(source),source.getAttributes());
             } catch (JsonProcessingException e) {
                 log.error("error : {}", e.getMessage());
@@ -96,13 +102,47 @@ public class DBEntityListener extends AbstractCassandraEventListener<BaseEventLi
         }
     }
 
-//    public void onBeforeDelete(BeforeDeleteEvent<BaseEventListener> event) {
-//
-//        if (log.isDebugEnabled()) {
-//            log.debug(String.format("onBeforeDelete(%s)", event.getSource()));
-//        }
-//
-//    }
+    private void transformToVideoProtoAndPublish(BaseEventListener source) throws JsonProcessingException {
+        String value = objectMapper.writeValueAsString(source);
+        VideoDTO videoDTO = objectMapper.readValue(value, VideoDTO.class);
+        VideoProto.VideoMessage.Builder videoMessageBuilder = VideoProto.VideoMessage.newBuilder();
+        Optional.ofNullable(videoDTO.getId()).ifPresent(id->videoMessageBuilder.setId(id.toString()));
+        Optional.ofNullable(videoDTO.getCategory()).ifPresent(videoMessageBuilder::setCategory);
+        Optional.ofNullable(videoDTO.getSize()).ifPresent(videoMessageBuilder::setSize);
+        Optional.ofNullable(videoDTO.getDescription()).ifPresent(videoMessageBuilder::setDescription);
+        Optional.ofNullable(videoDTO.getCaptions()).map(captions-> {
+            try {
+                return objectMapper.writeValueAsString(captions);
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+            }
+        }).ifPresent(videoMessageBuilder::setCaptions);
+        Optional.ofNullable(videoDTO.getAudience()).ifPresent(videoMessageBuilder::setAudience);
+        Optional.ofNullable(videoDTO.getKeywords()).ifPresent(videoMessageBuilder::setKeywords);
+        Optional.ofNullable(videoDTO.getStatus()).ifPresent(videoMessageBuilder::setStatus);
+        Optional.ofNullable(videoDTO.getTags()).ifPresent(videoMessageBuilder::setTags);
+        Optional.ofNullable(videoDTO.getThumbnail()).ifPresent(videoMessageBuilder::setThumbnail);
+        Optional.ofNullable(videoDTO.getUrl()).ifPresent(videoMessageBuilder::setUrl);
+        Optional.ofNullable(videoDTO.getTitle()).ifPresent(videoMessageBuilder::setTitle);
+        Optional.ofNullable(videoDTO.getUserId()).ifPresent(videoMessageBuilder::setUserId);
+        Optional.ofNullable(videoDTO.getUserDisplayBaseImageUri()).ifPresent(videoMessageBuilder::setUserDisplayBaseImageUri);
+        Optional.ofNullable(videoDTO.getVisibility()).ifPresent(videoMessageBuilder::setVisibility);
+        Optional.ofNullable(videoDTO.getVideoRefId()).ifPresent(videoMessageBuilder::setVideoRefId);
+        Optional.ofNullable(videoDTO.getVideoLibraryId()).ifPresent(videoMessageBuilder::setVideoLibraryId);
+        Optional.of(videoDTO.getViewCount()).ifPresent(videoMessageBuilder::setViewcount);
+        Optional.ofNullable(videoDTO.getTranscoder()).ifPresent(videoMessageBuilder::setTranscoder);
+        Optional.ofNullable(videoDTO.getTimeUpdated())
+                .map(time-> DateTimeConverter.toBigQueryDatetimeFormat(ZonedDateTime.ofInstant(time, ZoneId.of("UTC"))))
+                .ifPresent(videoMessageBuilder::setTimeUpdated);
+        Optional.ofNullable(videoDTO.getTimeCreated())
+                   .map(time-> DateTimeConverter.toBigQueryDatetimeFormat(ZonedDateTime.ofInstant(time, ZoneId.of("UTC"))))
+                   .ifPresent(videoMessageBuilder::setTimeCreated);
+        pubSubService.publishMessage(projectId,
+                source.getTopic(),
+                videoMessageBuilder.build().toByteString(),
+                source.getAttributes());
+    }
+
 
     @Async
     public void onDelete(BaseEventListener source){

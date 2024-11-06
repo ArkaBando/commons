@@ -1,5 +1,6 @@
 package com.paigeon.db.listener;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -21,6 +22,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.util.StringUtils;
 
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -41,22 +43,29 @@ public class ActivityEventListener {
     @EventListener
     public void handleContextStart(PaigeonActivityEvent paigeonActivityEvent) {
         log.info("Handling paigeonActivityEvent  event : {} ",paigeonActivityEvent.getActivityId());
-        ActivityProto.ActivityMessage activityMessage = ActivityProto.ActivityMessage.newBuilder()
-                .setActivityId(paigeonActivityEvent.getActivityId().toString())
-                .setActivityCategory(paigeonActivityEvent.getCategory())
-                .setActivityName(StringUtils.hasLength(paigeonActivityEvent.getName())?paigeonActivityEvent.getName():"")
-                .setActivityTemplateId(paigeonActivityEvent.getTemplateId())
-                .setCreatedAt(DateTimeConverter.toBigQueryDatetimeFormat(paigeonActivityEvent.getCreatedAt()))
-                .setModifiedAt(DateTimeConverter.toBigQueryDatetimeFormat(paigeonActivityEvent.getModifiedAt()))
-                .setEventTimestamp(DateTimeConverter.toBigQueryDatetimeFormat(paigeonActivityEvent.getEventTimestamp()))
-                .setActivityPriority(paigeonActivityEvent.getPriority())
-                .setEntityId(paigeonActivityEvent.getEntityId().toString())
-                .setEntityType(paigeonActivityEvent.getEntityType())
-                .setMetadata(objectMapper.writeValueAsString(paigeonActivityEvent.getMetadata()))
-                .setCreatedBy(paigeonActivityEvent.getCreatedBy())
-                .setModifiedBy(paigeonActivityEvent.getModifiedBy())
-                .setUserId(paigeonActivityEvent.getUserId())
-                .build();
+        ActivityProto. ActivityMessage.Builder activityBuilder = ActivityProto.ActivityMessage.newBuilder();
+        Optional.ofNullable(paigeonActivityEvent.getActivityId()).ifPresent(activityId->activityBuilder.setActivityId(activityId.toString()));
+        Optional.ofNullable(paigeonActivityEvent.getEventTimestamp()).ifPresent(eventTime->activityBuilder.setEventTimestamp(DateTimeConverter.toBigQueryDatetimeFormat(eventTime)));
+        Optional.ofNullable(paigeonActivityEvent.getCategory()).ifPresent(activityBuilder::setActivityCategory);
+        Optional.ofNullable(paigeonActivityEvent.getEntityId()).ifPresent(entityId->activityBuilder.setEntityId(entityId.toString()));
+        Optional.ofNullable(paigeonActivityEvent.getName()).ifPresent(activityBuilder::setActivityName);
+        Optional.ofNullable(paigeonActivityEvent.getPriority()).ifPresent(activityBuilder::setActivityPriority);
+        Optional.ofNullable(paigeonActivityEvent.getMetadata()).ifPresent(metadata-> {
+            try {
+                activityBuilder.setMetadata(objectMapper.writeValueAsString(metadata));
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        Optional.ofNullable(paigeonActivityEvent.getEntityType()).ifPresent(activityBuilder::setEntityType);
+        Optional.ofNullable(paigeonActivityEvent.getModifiedBy()).ifPresent(activityBuilder::setModifiedBy);
+        Optional.ofNullable(paigeonActivityEvent.getCreatedBy()).ifPresent(activityBuilder::setCreatedBy);
+        Optional.ofNullable(paigeonActivityEvent.getTemplateId()).ifPresent(activityBuilder::setActivityTemplateId);
+        Optional.ofNullable(paigeonActivityEvent.getUserId()).ifPresent(activityBuilder::setUserId);
+        Optional.ofNullable(paigeonActivityEvent.getCreatedAt()).ifPresent(date->activityBuilder.setCreatedAt(DateTimeConverter.toBigQueryDatetimeFormat(date)));
+        Optional.ofNullable(paigeonActivityEvent.getModifiedAt()).ifPresent(date->activityBuilder.setModifiedAt(DateTimeConverter.toBigQueryDatetimeFormat(date)));
+
+        ActivityProto.ActivityMessage activityMessage = activityBuilder.build();
         Map<String, String> headerAttr = Map.of("entityId", paigeonActivityEvent.getEntityId().toString(),
                 "entityType", paigeonActivityEvent.getEntityType());
         pubSubService.publishMessage(projectId,"activity-topic",activityMessage, headerAttr);

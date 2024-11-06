@@ -1,5 +1,6 @@
 package com.paigeon.db.service;
 
+import com.google.protobuf.ByteString;
 import com.paigeon.proto.ActivityProto;
 import lombok.SneakyThrows;
 
@@ -13,4 +14,7 @@ public interface PubSubService {
 
     @SneakyThrows
     void publishMessage(String projectId, String topicId, ActivityProto.ActivityMessage message, Map<String, String> headerAttributes);
+
+    @SneakyThrows
+    void publishMessage(String projectId, String topicId, ByteString message, Map<String, String> headerAttributes);
 }

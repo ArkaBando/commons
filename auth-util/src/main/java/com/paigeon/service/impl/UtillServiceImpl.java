@@ -22,11 +22,11 @@ public class UtillServiceImpl implements UtillService {
     public UserProfile findUserProfile() {
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
         String idTokens = request.getHeader("X-Request-Token");
-        String handelNames = request.getHeader("handle");
-           if ((idTokens!=null&& !idTokens.isBlank()) &&(handelNames!=null&&!handelNames.isBlank())) {
+        String handelName = request.getHeader("handle");
+           if ((idTokens!=null&& !idTokens.isBlank()) &&(handelName!=null&&!handelName.isBlank())) {
                UserProfile userProfile = getUserProfile(idTokens);
                //TODO: Implement a function to verify if the provided handle name exists in the database for the specified user, by validating both the handle name and the user ID."
-               userProfile.setUserHandle(new UserHandle(handelNames));
+               userProfile.setUserHandle(new UserHandle(handelName));
                return userProfile;
            }
         throw new InvalidTokenException("User token Is Experienced Or Handle Name Is Missing");

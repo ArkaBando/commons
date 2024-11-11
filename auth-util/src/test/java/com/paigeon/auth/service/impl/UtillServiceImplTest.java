@@ -5,7 +5,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseToken;
 import com.paigeon.auth.service.UtillServiceTest;
 import com.paigeon.exception.InvalidTokenException;
-import com.paigeon.service.impl.UtillServiceImpl;
+import com.paigeon.service.impl.UtilServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,7 +23,7 @@ import static org.mockito.Mockito.mock;
 public class UtillServiceImplTest implements UtillServiceTest {
 
     @InjectMocks
-    private UtillServiceImpl utillService;
+    private UtilServiceImpl utillService;
 
     @Mock
     private FirebaseApp firebaseApp;

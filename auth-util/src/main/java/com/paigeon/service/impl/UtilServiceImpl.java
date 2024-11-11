@@ -7,7 +7,7 @@ import com.google.firebase.auth.FirebaseToken;
 import com.paigeon.exception.InvalidTokenException;
 import com.paigeon.model.UserHandle;
 import com.paigeon.model.UserProfile;
-import com.paigeon.service.UtillService;
+import com.paigeon.service.UtilService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 @Service
-public class UtillServiceImpl implements UtillService {
+public class UtilServiceImpl implements UtilService {
     @Autowired
     private FirebaseApp firebaseApp;
     @Override

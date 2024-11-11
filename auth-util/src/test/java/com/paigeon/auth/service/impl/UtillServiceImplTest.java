@@ -20,11 +20,10 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
-@Disabled
 public class UtillServiceImplTest implements UtillServiceTest {
 
     @InjectMocks
-    private UtilServiceImpl utillService;
+    private UtilServiceImpl utilService;
 
     @Mock
     private FirebaseApp firebaseApp;
@@ -79,7 +78,7 @@ public class UtillServiceImplTest implements UtillServiceTest {
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(mockRequest));
 
         InvalidTokenException exception = assertThrows(InvalidTokenException.class, () -> {
-            utillService.findUserProfile();
+            utilService.findUserProfile();
         });
 
         assertEquals("User token Is Experienced Or Handle Name Is Missing", exception.getMessage());
@@ -93,7 +92,7 @@ public class UtillServiceImplTest implements UtillServiceTest {
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(mockRequest));
 
         InvalidTokenException exception = assertThrows(InvalidTokenException.class, () -> {
-            utillService.findUserProfile();
+            utilService.findUserProfile();
         });
 
         assertEquals("User token Is Experienced Or Handle Name Is Missing", exception.getMessage());

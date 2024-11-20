@@ -30,6 +30,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .addPathPatterns("/api/v1/subscriptions/**")
                 .addPathPatterns("/video/trending/**")
                 .addPathPatterns("/api/{version}/admin/user/**")
+                .addPathPatterns("/api/{version}/reports/**")
                 .excludePathPatterns(blackListedApis);
     }
 }

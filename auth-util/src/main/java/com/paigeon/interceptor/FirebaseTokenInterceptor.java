@@ -30,9 +30,9 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
         String requestURI = request.getRequestURI();
-        LOG.info("Request URI : " + requestURI);
+        LOG.info("Request URI : {}",requestURI);
         String idToken = request.getHeader("X-Request-Token");
-        LOG.info("X-Request-Token : " + idToken);
+        LOG.info("X-Request-Token : {}", idToken);
         if (idToken == null || idToken.isEmpty()) {
             throw new InvalidTokenException("Missing or empty X-Request-Token Header");
         }
@@ -40,10 +40,11 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
             FirebaseToken decodedToken = FirebaseAuth.getInstance(firebaseApp).verifyIdToken(idToken);
             request.setAttribute("firebaseToken", decodedToken);
             decodedTokenHolder.set(decodedToken);
-            LOG.info("Request object is : " + request);
+            LOG.info("Request object is : {}",request);
+            LOG.info("User Id :{} Email:{} Name : {} ",decodedToken.getUid(),decodedToken.getEmail(),decodedToken.getName());
             return true;
         } catch (FirebaseAuthException e) {
-            LOG.info("Detailed erorr message is : " + e.getMessage());
+            LOG.info("Detailed error message is : {}", e.getMessage());
             throw new InvalidTokenException("Invalid ID token : " + e.getMessage(), e);
         }
     }

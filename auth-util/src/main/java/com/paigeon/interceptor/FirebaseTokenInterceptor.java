@@ -61,13 +61,13 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
        //JsonNode requestBody = new ObjectMapper().readTree(request.getInputStream());
       //LOG.info("Request Body : {} ",requestBody);
 
-        if (!StringUtils.hasText(handleName)){
+        if (!StringUtils.hasText(handleName)&&!urls.contains(requestURI)){
             throw  new InvalidHandleException("Missing or empty handle Header");
         }
         try {
             FirebaseToken decodedToken = FirebaseAuth.getInstance(firebaseApp).verifyIdToken(idToken);
             Object inputAge = decodedToken.getClaims().get("date_of_birth");
-            if (Objects.isNull(inputAge)&&! urls.contains(requestURI)){
+            if (Objects.isNull(inputAge)&&!urls.contains(requestURI)){
                 LOG.info("The user's date of birth was not collected");
                 throw  new InvalidDataOfBirthException("Invalid Date of Birth ");
             }else{

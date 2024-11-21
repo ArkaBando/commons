@@ -6,6 +6,7 @@ import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
+import com.paigeon.exception.InvalidDataOfBirthException;
 import com.paigeon.exception.InvalidHandleException;
 import com.paigeon.exception.InvalidTokenException;
 import io.micrometer.tracing.Tracer;
@@ -18,9 +19,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
-import java.util.Date;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 
 @Component
 public class FirebaseTokenInterceptor implements HandlerInterceptor {
@@ -41,6 +47,7 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
+        List<String> urls = Arrays.asList("/user/api/v1/users/handles","/user/api/v1/users/create");
         long requestInitiatedAt = System.currentTimeMillis();
         request.setAttribute("startTime", requestInitiatedAt);
         String requestURI = request.getRequestURI();
@@ -50,16 +57,30 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
             throw new InvalidTokenException("Missing or empty X-Request-Token Header");
         }
         String handleName = request.getHeader("handle");
-        JsonNode requestBody = new ObjectMapper().readTree(request.getInputStream());
-        LOG.info("Request Body : {} ",requestBody);
+        //TODO: need to work on logging the Request Object
+       //JsonNode requestBody = new ObjectMapper().readTree(request.getInputStream());
+      //LOG.info("Request Body : {} ",requestBody);
+
         if (!StringUtils.hasText(handleName)){
             throw  new InvalidHandleException("Missing or empty handle Header");
         }
         try {
             FirebaseToken decodedToken = FirebaseAuth.getInstance(firebaseApp).verifyIdToken(idToken);
+            Object inputAge = decodedToken.getClaims().get("date_of_birth");
+            if (Objects.isNull(inputAge)&&! urls.contains(requestURI)){
+                LOG.info("The user's date of birth was not collected");
+                throw  new InvalidDataOfBirthException("Invalid Date of Birth ");
+            }else{
+                int age = (Period.between(LocalDate.parse((CharSequence) inputAge, DateTimeFormatter.ofPattern("E MMM dd HH:mm:ss 'UTC' yyyy"
+                )),LocalDate.now()).getYears());
+                String audience = (age >=18)?"ADULTS":"KIDS";
+                request.setAttribute("audience",audience);
+                LOG.info("User Age : {} AudienceType: {} ",age,audience);
+            }
+
             request.setAttribute("firebaseToken", decodedToken);
             decodedTokenHolder.set(decodedToken);
-            LOG.info("User Info Id :{} Email:{} Name : {} handleName : {} X-Request-Token : {} ",decodedToken.getUid(),decodedToken.getEmail(),decodedToken.getName(),handleName,idToken);
+            LOG.info("User Info Id :{} Email:{} Name : {} handleName : {}",decodedToken.getUid(),decodedToken.getEmail(),decodedToken.getName(),handleName);
             return true;
         } catch (FirebaseAuthException e) {
             LOG.info("Detailed error message is : {}", e.getMessage());

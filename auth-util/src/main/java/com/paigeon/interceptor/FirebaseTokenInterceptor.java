@@ -47,7 +47,7 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
-        List<String> urls = Arrays.asList("/user/api/v1/users/handles","/user/api/v1/users/create");
+        List<String> exceptUrl = Arrays.asList("/user/api/v1/users/handles","/user/api/v1/users/create");
         long requestInitiatedAt = System.currentTimeMillis();
         request.setAttribute("startTime", requestInitiatedAt);
         String requestURI = request.getRequestURI();
@@ -61,13 +61,13 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
        //JsonNode requestBody = new ObjectMapper().readTree(request.getInputStream());
       //LOG.info("Request Body : {} ",requestBody);
 
-        if (!StringUtils.hasText(handleName)&&!urls.contains(requestURI)){
+        if (!StringUtils.hasText(handleName)&&!exceptUrl.contains(requestURI)){
             throw  new InvalidHandleException("Missing or empty handle Header");
         }
         try {
             FirebaseToken decodedToken = FirebaseAuth.getInstance(firebaseApp).verifyIdToken(idToken);
             Object inputAge = decodedToken.getClaims().get("date_of_birth");
-            if (Objects.isNull(inputAge)&&!urls.contains(requestURI)){
+            if (Objects.isNull(inputAge)&&!exceptUrl.contains(requestURI)){
                 LOG.info("The user's date of birth was not collected");
                 throw  new InvalidDataOfBirthException("Invalid Date of Birth ");
             }else{

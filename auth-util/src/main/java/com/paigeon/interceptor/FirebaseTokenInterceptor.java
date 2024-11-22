@@ -47,7 +47,7 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
-        List<String> exemptUrl = Arrays.asList("/user/api/v1/users/handles","/user/api/v1/users/create");
+        List<String> exemptUrl = Arrays.asList("/user/api/v1/users/handles","/user/api/v1/users/add");
         long requestInitiatedAt = System.currentTimeMillis();
         request.setAttribute("startTime", requestInitiatedAt);
         String requestURI = request.getRequestURI();
@@ -58,8 +58,8 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
         }
         String handleName = request.getHeader("handle");
         //TODO: need to work on logging the Request Object
-       //JsonNode requestBody = new ObjectMapper().readTree(request.getInputStream());
-      //LOG.info("Request Body : {} ",requestBody);
+        //JsonNode requestBody = new ObjectMapper().readTree(request.getInputStream());
+        //LOG.info("Request Body : {} ",requestBody);
 
         if (!StringUtils.hasText(handleName)&&!exemptUrl.contains(requestURI)){
             throw  new InvalidHandleException("Missing or empty handle Header");
@@ -88,9 +88,9 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
         }
         finally {
             if (tracer.currentSpan() != null) {
-            response.addHeader("traceId", tracer.currentSpan().context().traceId());
-            response.addHeader("spanId", tracer.currentSpan().context().spanId());
-        }
+                response.addHeader("traceId", tracer.currentSpan().context().traceId());
+                response.addHeader("spanId", tracer.currentSpan().context().spanId());
+            }
         }
     }
 

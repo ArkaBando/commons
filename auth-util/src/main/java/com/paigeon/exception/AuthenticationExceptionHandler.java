@@ -11,4 +11,14 @@ public class AuthenticationExceptionHandler {
     public ResponseEntity<String> handleInvalidIdTokenException(InvalidTokenException ex) {
         return new ResponseEntity<>(ex.toString(), HttpStatus.UNAUTHORIZED);
     }
+
+    @ExceptionHandler(InvalidHandleException.class)
+    public ResponseEntity<String> handleInvalidHandleException(InvalidHandleException ex) {
+        return new ResponseEntity<>(ex.toString(), HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(InvalidDataOfBirthException.class)
+    public ResponseEntity<String> handleInvalidDataOfBirthException(InvalidDataOfBirthException ex) {
+        return new ResponseEntity<>(ex.toString(), HttpStatus.UNAUTHORIZED);
+    }
 }

@@ -4,6 +4,7 @@ import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
+import com.paigeon.exception.InvalidHandleException;
 import com.paigeon.exception.InvalidTokenException;
 import com.paigeon.model.UserHandle;
 import com.paigeon.model.UserProfile;
@@ -23,13 +24,16 @@ public class UtilServiceImpl implements UtilService {
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
         String idTokens = request.getHeader("X-Request-Token");
         String handelName = request.getHeader("handle");
-           if ((idTokens!=null&& !idTokens.isBlank()) &&(handelName!=null&&!handelName.isBlank())) {
-               UserProfile userProfile = getUserProfile(idTokens);
-               //TODO: Implement a function to verify if the provided handle name exists in the database for the specified user, by validating both the handle name and the user ID."
-               userProfile.setUserHandle(new UserHandle(handelName));
-               return userProfile;
+           if ((idTokens!=null&& !idTokens.isBlank())) {
+               if ((handelName!=null&&!handelName.isBlank())) {
+                   UserProfile userProfile = getUserProfile(idTokens);
+                   //TODO: Implement a function to verify if the provided handle name exists in the database for the specified user, by validating both the handle name and the user ID."
+                   userProfile.setUserHandle(new UserHandle(handelName));
+                   return userProfile;
+               }
+               throw new InvalidHandleException("User Handle Name Is Missing");
            }
-        throw new InvalidTokenException("User token Is Experienced Or Handle Name Is Missing");
+        throw new InvalidTokenException("User token Is Experienced");
     }
 
     private UserProfile getUserProfile(String idToken) {

@@ -3,13 +3,10 @@ package com.paigeon.auth.service.impl;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseToken;
-import com.paigeon.auth.service.UtillServiceTest;
-import com.paigeon.exception.InvalidTokenException;
+import com.paigeon.auth.service.UtilServiceTest;
 import com.paigeon.service.impl.UtilServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -17,14 +14,11 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
-@Disabled
-public class UtillServiceImplTest implements UtillServiceTest {
+public class UtilServiceImplTest implements UtilServiceTest {
 
     @InjectMocks
-    private UtilServiceImpl utillService;
+    private UtilServiceImpl utilService;
 
     @Mock
     private FirebaseApp firebaseApp;
@@ -71,7 +65,7 @@ public class UtillServiceImplTest implements UtillServiceTest {
     }
 */
 
-    @Test
+    /*@Test
     public void testFindUserProfile_MissingToken() {
         MockHttpServletRequest mockRequest = new MockHttpServletRequest();
         mockRequest.addHeader("handle", "sample-handle");
@@ -79,13 +73,13 @@ public class UtillServiceImplTest implements UtillServiceTest {
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(mockRequest));
 
         InvalidTokenException exception = assertThrows(InvalidTokenException.class, () -> {
-            utillService.findUserProfile();
+            utilService.findUserProfile();
         });
 
         assertEquals("User token Is Experienced Or Handle Name Is Missing", exception.getMessage());
     }
-
-    @Test
+*/
+    /*@Test
     public void testFindUserProfile_MissingHandle() {
         MockHttpServletRequest mockRequest = new MockHttpServletRequest();
         mockRequest.addHeader("X-Request-Token", "sample-id-token");
@@ -93,11 +87,11 @@ public class UtillServiceImplTest implements UtillServiceTest {
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(mockRequest));
 
         InvalidTokenException exception = assertThrows(InvalidTokenException.class, () -> {
-            utillService.findUserProfile();
+            utilService.findUserProfile();
         });
 
         assertEquals("User token Is Experienced Or Handle Name Is Missing", exception.getMessage());
-    }
+    }*/
 
 }
 

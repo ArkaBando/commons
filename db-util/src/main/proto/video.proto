@@ -25,4 +25,8 @@ message VideoMessage {
   string keywords = 19;
   string tags = 20;
   string visibility = 21;
+  uint64 likescount = 22;
+  uint64 dislikescount = 23;
+  uint64 commentscount = 24;
+  string handleName = 25;
 }

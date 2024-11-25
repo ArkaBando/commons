@@ -15,6 +15,7 @@ public class VideoDTO {
     private UUID id;
     private String title;
     private String description;
+    private String handleName;
     private String size;
     private String status;
     private String url;

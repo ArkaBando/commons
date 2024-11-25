@@ -137,6 +137,10 @@ public class DBEntityListener extends AbstractCassandraEventListener<BaseEventLi
         Optional.ofNullable(videoDTO.getTimeCreated())
                    .map(time-> DateTimeConverter.toBigQueryDatetimeFormat(ZonedDateTime.ofInstant(time, ZoneId.of("UTC"))))
                    .ifPresent(videoMessageBuilder::setTimeCreated);
+        Optional.ofNullable(videoDTO.getHandleName()).ifPresent(videoMessageBuilder::setHandleName);
+        videoMessageBuilder.setCommentscount(0);
+        videoMessageBuilder.setLikescount(0);
+        videoMessageBuilder.setDislikescount(0);
         pubSubService.publishMessage(projectId,
                 source.getTopic(),
                 videoMessageBuilder.build().toByteString(),

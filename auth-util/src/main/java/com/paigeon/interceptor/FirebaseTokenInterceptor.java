@@ -1,7 +1,5 @@
 package com.paigeon.interceptor;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
@@ -9,6 +7,7 @@ import com.google.firebase.auth.FirebaseToken;
 import com.paigeon.exception.InvalidDataOfBirthException;
 import com.paigeon.exception.InvalidHandleException;
 import com.paigeon.exception.InvalidTokenException;
+import com.paigeon.service.UtilService;
 import io.micrometer.tracing.Tracer;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -19,11 +18,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -34,6 +31,8 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
     private final FirebaseApp firebaseApp;
 
     private static final ThreadLocal<FirebaseToken> decodedTokenHolder = new ThreadLocal<>();
+    @Autowired
+    private UtilService utilService;
 
     public FirebaseTokenInterceptor(FirebaseApp firebaseApp) {
         this.firebaseApp = firebaseApp;
@@ -77,7 +76,9 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
                 request.setAttribute("audience",audience);
                 LOG.info("User Age : {} AudienceType: {} ",age,audience);
             }
-
+            if (!utilService.validateUserHandle(idToken,handleName,decodedToken.getUid())&&!exemptUrl.contains(requestURI)){
+                throw new InvalidHandleException("User HandleName Mismatch");
+            }
             request.setAttribute("firebaseToken", decodedToken);
             decodedTokenHolder.set(decodedToken);
             LOG.info("User Info Id :{} Email:{} Name : {} handleName : {}",decodedToken.getUid(),decodedToken.getEmail(),decodedToken.getName(),handleName);

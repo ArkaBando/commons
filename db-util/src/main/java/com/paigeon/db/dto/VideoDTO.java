@@ -34,4 +34,5 @@ public class VideoDTO {
     private String keywords;
     private String tags;
     private String visibility;
+    private int commentCount;
 }

@@ -58,9 +58,9 @@ public class UtilServiceImpl implements UtilService {
         log.info("Validating the User Handle {} ",handle);
         HttpHeaders httpHeaders =  getHeadersForMediaService(token,handle);
         HttpEntity<Void> entity = new HttpEntity<>(httpHeaders);
-        apiUrl+="/userHandles/handleName";
+        String baseUrl =apiUrl+"/userHandles/handleName";
         try {
-            ResponseEntity<String> responseEntity = restTemplate.exchange(apiUrl, HttpMethod.GET, entity, String.class);
+            ResponseEntity<String> responseEntity = restTemplate.exchange(baseUrl, HttpMethod.GET, entity, String.class);
             ObjectMapper objectMapper = new ObjectMapper();
             if (HttpStatus.OK.equals(responseEntity.getStatusCode())) {
                 List<Map<String, Object>> apiResponses = objectMapper.readValue(responseEntity.getBody(), new TypeReference<List<Map<String, Object>>>() {

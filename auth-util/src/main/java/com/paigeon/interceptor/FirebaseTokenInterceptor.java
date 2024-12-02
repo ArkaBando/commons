@@ -66,6 +66,10 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
         try {
             FirebaseToken decodedToken = FirebaseAuth.getInstance(firebaseApp).verifyIdToken(idToken);
             Object inputAge = decodedToken.getClaims().get("date_of_birth");
+            //TEMP: Verifying the user's role as ADMIN and granting access to the admin API.
+            if (requestURI.contains("/admin")&&!"ADMIN".equalsIgnoreCase((String)decodedToken.getClaims().get("role"))){
+                throw new InvalidTokenException("The user is not authorized to access the API.");
+            }
             if (!exemptUrl.contains(requestURI)&&Objects.isNull(inputAge)){
                 LOG.info("The user's date of birth was not collected");
                 throw  new InvalidDataOfBirthException("Invalid Date of Birth ");

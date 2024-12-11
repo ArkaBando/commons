@@ -73,7 +73,7 @@ public class FirebaseTokenInterceptor implements HandlerInterceptor {
             if (!exemptUrl.contains(requestURI)&&Objects.isNull(inputAge)){
                 LOG.info("The user's date of birth was not collected");
                 throw  new InvalidDataOfBirthException("Invalid Date of Birth ");
-            }else{
+            }else if (!exemptUrl.contains(requestURI)){
                 int age = (Period.between(LocalDate.parse((CharSequence) inputAge, DateTimeFormatter.ofPattern("E MMM dd HH:mm:ss 'UTC' yyyy"
                 )),LocalDate.now()).getYears());
                 String audience = (age >=18)?"ADULTS":"KIDS";

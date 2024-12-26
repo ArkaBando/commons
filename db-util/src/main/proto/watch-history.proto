@@ -1,0 +1,59 @@
+syntax = "proto3";
+package protobuf;
+option java_package = "com.paigeon.proto";
+option java_outer_classname = "WatchHistoryProto";
+
+
+message WatchHistoryMessage {
+
+  message Device {
+    string ip_address = 1;
+    string device_type = 2;
+    string os_version = 3;
+    string browser = 4;
+    string app_version = 5;
+    string model = 6;
+  }
+
+  message Video {
+    string id = 1;
+    string title = 2;
+    string description = 3;
+    string category = 4;
+    string video_ref_id = 5;
+    uint32 video_library_id = 6;
+    uint32 view_count = 7;
+    string url = 8;
+    string tags = 9;
+    string keywords = 10;
+    string audience = 11;
+    string thumbnail = 12;
+  }
+
+  message User_details {
+    string name = 1;
+    string picture = 2;
+  }
+
+  message Attributes {
+  }
+
+  string user_id = 1;
+  string handle_name = 2;
+  string id = 3;
+  string category = 4;
+  Device device = 5;
+  uint32 duration_watched = 6;
+  string playback_quality = 7;
+  uint32 time_watched_until = 8;
+  Video video = 9;
+  string video_id = 10;
+  string watched_at = 11;
+  string created_at = 12;
+  User_details user_details = 13;
+  string channel = 14;
+  string topic = 15;
+  Attributes attributes = 16;
+  bool transactional = 17;
+  repeated string supported_operation = 18;
+}

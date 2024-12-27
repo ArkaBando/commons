@@ -1,6 +1,9 @@
 package com.paigeon.db.service.impl;
 
 import com.google.api.core.ApiService;
+import com.google.api.gax.batching.FlowControlSettings;
+import com.google.api.gax.core.ExecutorProvider;
+import com.google.api.gax.core.InstantiatingExecutorProvider;
 import com.google.cloud.pubsub.v1.MessageReceiver;
 import com.google.cloud.pubsub.v1.MessageReceiverWithAckResponse;
 import com.google.cloud.pubsub.v1.Subscriber;
@@ -29,9 +32,21 @@ public class PubSubSubscriberImpl implements PubSubSubscriberService {
         this.projectId = projectId;
         this.subscriptionId = subscriptionId;
         this.receiver = messageReceiverHandler;
+
+        FlowControlSettings flowControlSettings = FlowControlSettings.newBuilder()
+                .setMaxOutstandingElementCount(100L) // Max messages in memory
+                .setMaxOutstandingRequestBytes(10 * 1024 * 1024L) // Max bytes in memory
+                .build();
+
         ProjectSubscriptionName subscriptionName = ProjectSubscriptionName.of(projectId, subscriptionId);
             // Create a subscriber instance
-            subscriber = Subscriber.newBuilder(subscriptionName, messageReceiverHandler).build();
+            subscriber = Subscriber.newBuilder(subscriptionName, messageReceiverHandler)
+                    .setFlowControlSettings(flowControlSettings)
+                    .setParallelPullCount(4).build();
+
+        ExecutorProvider executorProvider = InstantiatingExecutorProvider.newBuilder()
+                .setExecutorThreadCount(10) // Number of threads
+                .build();
         try (SubscriptionAdminClient subscriptionAdminClient = SubscriptionAdminClient.create()) {
             Subscription subscription = subscriptionAdminClient.getSubscription(subscriptionName);
             log.info("Subscription: " + subscription.getName());
@@ -45,6 +60,9 @@ public class PubSubSubscriberImpl implements PubSubSubscriberService {
             e.printStackTrace();
         }
 
+
+
+
             subscriber.addListener(
                     new ApiService.Listener() {
                         @Override
@@ -52,7 +70,7 @@ public class PubSubSubscriberImpl implements PubSubSubscriberService {
                             log.error("Subscriber encountered an error: {}" , failure);
                         }
                     },
-                    ObjectUtils.isEmpty(executor)?java.util.concurrent.Executors.newSingleThreadExecutor():executor
+                    ObjectUtils.isEmpty(executor)?executorProvider.getExecutor():executor
             );
     }
 

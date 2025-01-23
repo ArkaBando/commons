@@ -104,4 +104,10 @@ public class UtilServiceImpl implements UtilService {
             throw new InvalidTokenException(e.getMessage());
         }
     }
+    @Override
+    public String getUserId(){
+        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
+        String idTokens = request.getHeader("X-Request-Token");
+        return getUserProfile(idTokens).getId();
+    }
 }
